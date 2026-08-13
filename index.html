@@ -734,6 +734,16 @@
 .scope-opt:last-of-type{border-bottom:none}
 .scope-chk{width:26px;height:26px;border-radius:8px;border:2px solid #C3D4B4;background:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;color:#fff;transition:.15s}
 .scope-chk.on{background:var(--sage);border-color:var(--sage)}
+
+/* ===== v20 纯净版：只保留手机模拟界面 ===== */
+.hero{display:none !important}
+.notes{display:none !important}
+.stage{justify-content:center}
+body{background:linear-gradient(160deg,#FBF5EB 0%,#F2E4D2 100%)}
+.page{padding:18px 12px 30px}
+
+/* ===== v20 社区定位 ===== */
+.loc-badge{display:inline-flex;align-items:center;gap:8rpx;background:#fff;border:2rpx solid #EFDFC6;border-radius:999px;padding:10rpx 22rpx;font-size:24rpx;color:#7A6A5C;font-weight:700;margin:6rpx 0 18rpx;box-shadow:0 6rpx 18rpx rgba(200,120,80,.08)}
 </style>
 </head>
 <body>
@@ -958,6 +968,7 @@
               <h2>社区 · 老伙伴</h2>
               <div class="sh-sub">街坊邻居，一起热闹</div>
             </div>
+            <div class="loc-badge" id="locBadge" onclick="editLoc()" style="cursor:pointer" title="点击修改定位">📍 <span id="locBadgeTxt">深圳市 · 南山区 · 粤海街道</span> · 社区活动 ✏️</div>
             <div class="comm-card" data-comm="重阳节茶话会">
               <span class="cc-ico"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#A0762F" stroke-width="1.8" stroke-linecap="round"><path d="M3 21h18M5 21V7l7-4 7 4v14M9 9h.01M15 9h.01M9 13h.01M15 13h.01M9 17h.01M15 17h.01"/></svg></span>
               <div><div class="cc-t">重阳节茶话会</div><div class="cc-d">本周六 下午 3 点 · 社区活动室<br>王奶奶也报名了，阿福可以陪您一起去</div></div>
@@ -1285,7 +1296,7 @@
         </ul>
       </div>
       <div class="note-card" id="note-card">
-        <span class="tag">当前页面 · 设计说明</span>
+
         <h2 id="note-title">聊天 · 陪伴</h2>
         <p class="sub" id="note-sub">老人端默认页</p>
         <ul id="note-list"></ul>
@@ -1294,7 +1305,7 @@
     </aside>
   </div>
 
-  <div class="foot-note">银龄知音（暂定）· 第二届「小有可为」AI 向善创新挑战赛 · 普惠养老 · 银发数字生活赛道<br>设计说明：这是改造后的高保真预览，供演示视频与用户试用录屏使用。</div>
+
 </div>
 
 <script>
@@ -2604,7 +2615,7 @@ scheduleTour('sc-elder-chat');
     +'<div class="trend-row"><span class="tr-n">23</span><span class="tr-l">提到买菜不方便</span><span class="trend-bar" style="width:92%"></span></div>'
     +'<div class="trend-row"><span class="tr-n">17</span><span class="tr-l">缺少适合老人的活动</span><span class="trend-bar" style="width:68%"></span></div>'
     +'<div class="trend-row"><span class="tr-n">12</span><span class="tr-l">助餐点离家太远</span><span class="trend-bar" style="width:48%"></span></div>'
-    +'<div style="font-size:12px;color:#5A6F96;margin-top:8px;line-height:1.6">以上来自 100 位<b>已授权</b>老人的匿名聚合，社区据此改进助餐、出行与活动。</div>';
+    +'<div style="font-size:12px;color:#5A6F96;margin-top:8px;line-height:1.6">以上来自 <b id="locTxt">深圳市南山区粤海街道</b> 100 位已授权老人的匿名聚合，社区据此改进助餐、出行与活动。</div>';
   if(head && head.nextSibling) comm.insertBefore(vt, head.nextSibling); else comm.insertBefore(vt, comm.firstChild);
 })();
 /* D. 子女回忆录 · 爸爸的声音「再听一遍」 */
@@ -2643,6 +2654,27 @@ scheduleTour('sc-elder-chat');
       showToast(on?'已允许分享':'已关闭分享');
     });
   });
+})();
+
+
+
+/* ===== 社区定位：可点击修改，保存后不丢 ===== */
+(function(){
+  var KEY='silver_loc';
+  var DEFAULT_LOC='深圳市 · 南山区 · 粤海街道';
+  function current(){
+    try{ return localStorage.getItem(KEY)||DEFAULT_LOC; }catch(e){ return DEFAULT_LOC; }
+  }
+  function applyLoc(){
+    var loc=current();
+    var t=document.getElementById('locBadgeTxt'); if(t) t.textContent=loc;
+    var t2=document.getElementById('locTxt'); if(t2) t2.textContent=loc.replace(/ · /g,'');
+  }
+  window.editLoc=function(){
+    var v=prompt('您所在的社区定位（格式：城市 · 区 · 街道）', current());
+    if(v && v.trim()){ try{ localStorage.setItem(KEY, v.trim()); }catch(e){} applyLoc(); }
+  };
+  applyLoc();
 })();
 
 </script>
