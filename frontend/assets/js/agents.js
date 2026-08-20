@@ -188,8 +188,9 @@
     // 多长辈：elder_id 用本设备长辈的成员 ID（未绑定前退回 familyCode，兼容旧设备/旧数据）
     const elder_id = st.profile.elderMemberId || st.familyCode;
     return Promise.all([
-      postProxyJson(base + '/api/companion', { text, elder_id, partner_name: (st.profile.partnerName || '小福') }),
-      postProxyJson(base + '/api/memory', { text, elder_id }),
+      // 记忆鉴权（Phase 隔离）：companion/memory 均携带 family_code，服务端校验 elder_id 属于该家庭
+      postProxyJson(base + '/api/companion', { text, elder_id, partner_name: (st.profile.partnerName || '小福'), family_code: st.familyCode }),
+      postProxyJson(base + '/api/memory', { text, elder_id, family_code: st.familyCode }),
       // family_code 显式传入：elder_id 为成员 ID 时不再与 family_code 相同，服务端据此持久化 B 类关注
       postProxyJson(base + '/api/family', { text, elder_id, family_code: st.familyCode })
     ]).then(function (arr) {

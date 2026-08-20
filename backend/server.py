@@ -571,12 +571,7 @@ def llm_family(text, history=None):
 # ======================================================================
 # 记忆存储（进程内，按 elder_id；演示用，可换云数据库）
 # ======================================================================
-MEMORY_STORE = {
-    '888888': [
-        '年轻时在纺织厂上班，在那里认识了老伴，两个人一起把日子过起来的。',
-        '退休后喜欢在院子里种月季，每天早上起来先看看花、浇浇水。',
-    ],
-}
+MEMORY_STORE = {}
 
 
 # ======================================================================
@@ -2367,6 +2362,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send_json(400, {'error': 'missing text'})
             text = str(data['text']).strip()
             elder_id = str(data.get('elder_id', '')) or None
+            # 记忆鉴权：elder_id 必须属于请求方 family_code 的成员，防跨家庭读取他人记忆
+            family_code = str(data.get('family_code', '') or '').strip().upper()
+            if elder_id and family_code and elder_id != family_code:
+                if not fam_member_exists(family_code, elder_id):
+                    return self._send_json(403, {'error': 'elder_id 不属于该家庭'})
             memories = data.get('memories') or (MEMORY_STORE.get(elder_id) if elder_id else None) or []
             # 统一把记忆归一为可读文本（兼容 dict 与字符串），供 prompt 与本地兜底使用
             mem_strs = []
@@ -2419,6 +2419,11 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 return self._send_json(400, {'error': 'missing text'})
             text = str(data['text']).strip()
             elder_id = str(data.get('elder_id', '')) or None
+            # 记忆鉴权：elder_id 必须属于请求方 family_code 的成员，防跨家庭写入/污染他人记忆
+            family_code = str(data.get('family_code', '') or '').strip().upper()
+            if elder_id and family_code and elder_id != family_code:
+                if not fam_member_exists(family_code, elder_id):
+                    return self._send_json(403, {'error': 'elder_id 不属于该家庭'})
             d = llm_chat([
                 {'role': 'system', 'content': '你是"银龄知音"的 AI 记忆 Agent。先判断老人的这句话是否值得记入人生故事（worth_remembering），'
                                               '值得记才提取时间/地点/人物/事件/情感要素，生成故事卡片标题、兴趣标签与一个回忆提问。'
