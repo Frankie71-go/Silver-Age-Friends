@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>银龄知音 · 子女端</title>
+  <link rel="stylesheet" href="assets/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='12' fill='%23C75B39'/%3E%3Cpath d='M7 9v6h2l3 3V6L9 9H7zm8 3a3.5 3.5 0 0 0-2-3.2v6.4a3.5 3.5 0 0 0 2-3.2z' fill='%23fff'/%3E%3C/svg%3E">
+</head>
+<body data-page="family" class="paper-bg">
+
+  <!-- ======= 顶部 ======= -->
+  <header class="topbar">
+    <a class="icon-btn" href="index.html" aria-label="返回首页" style="width:48px;height:48px">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M15 6l-6 6 6 6"/></svg>
+    </a>
+    <div class="brand" style="font-size:23px">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3 10v4a1 1 0 0 0 1 1h2l4 4V5L6 9H4a1 1 0 0 0-1 1zm13.5 2a4.5 4.5 0 0 0-2.5-4v8a4.5 4.5 0 0 0 2.5-4zM14 3.2v2.1a7 7 0 0 1 0 13.4v2.1a9 9 0 0 0 0-17.6z"/></svg>
+      <span>我的<span id="famTitle">长辈</span> <small id="famLabel">牵挂助手</small></span>
+    </div>
+    <span class="badge blue" style="font-size:16px;padding:6px 14px;display:none" id="understandPct">10% 了解度</span>
+  </header>
+
+  <main class="family-shell pad-bottom" style="padding:16px 16px 110px 16px">
+
+    <!-- 家庭绑定（按用户要求只放在「我的」里，不在今日/记忆重复展示） -->
+    <!-- 原 fam-today 里的「已连接」卡片已移除，移至 #fam-me 顶部 -->
+
+    <!-- ============ Tab 1 · 今日 ============ -->
+    <section id="fam-today">
+      <!-- 首次绑定引导：说明家庭码来源 + 输入连接 -->
+      <div class="card bind-guide" id="bindGuide">
+        <h3 style="font-size:24px;margin-bottom:6px">👪 先把长辈连上</h3>
+        <p style="font-size:18px;color:var(--c-text-2);line-height:1.7;margin-bottom:12px">
+          家庭码在<b>长辈端</b>里生成：打开长辈端 → 点右上角「设置」→ 找到「家庭码」，把码或家庭链接发给您。
+        </p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap">
+          <input type="text" id="bindInput" placeholder="输入 6 位家庭码" maxlength="6" style="flex:1;min-width:160px;font-size:22px;letter-spacing:.15em;text-transform:uppercase">
+          <button class="btn btn-primary" id="bindBtn" style="min-height:54px;font-size:20px;padding:0 22px">连接</button>
+        </div>
+        <p style="font-size:15px;color:var(--c-text-2);margin-top:10px">当前家庭码：<b id="bindCurCode">------</b>。若是同设备试用可直接点连接；若用长辈发来的码/链接，请先填入。</p>
+      </div>
+
+      <!-- 温暖问候 -->
+      <div class="greet-fam" id="greetFam">
+        <span class="gf-emoji" id="gfEmoji">🌅</span>
+        <div class="gf-txt">
+          <div class="gf-t" id="gfT">晚上好，小周</div>
+          <div class="gf-d" id="gfD">今天爸爸过得很平稳，别忘了跟他说说话～</div>
+        </div>
+      </div>
+
+      <!-- 我的家人：展示全部长辈 + 选择「当前查看」的长辈（Phase 3 多对多照护） -->
+      <div class="card" style="margin-top:16px" id="famMembersCard">
+        <h3 style="font-size:24px;margin-bottom:4px">我的家人</h3>
+        <div id="elderPicker" style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0"></div>
+        <div id="famMembersBox"></div>
+      </div>
+
+      <!-- 了解度（原 fam-today 里的「我有多懂长辈」卡片已移除，移至 #fam-memory） -->
+
+      <!-- 今日状态 -->
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:4px">今日状态 · <span id="todayDate"></span></h3>
+        <div style="display:flex;align-items:center;gap:10px;margin:10px 0">
+          <span class="badge green" style="font-size:20px"><span id="todayEmoji">🌿</span> <span id="todayEmotion">平稳</span></span>
+        </div>
+        <p style="font-size:20px;line-height:1.6" id="todaySummary"></p>
+        <div style="font-size:16px;color:var(--c-text-2);margin-top:10px">可能理解得不准，仅供参考。真正常回家看看、多打打电话，比什么都重要。</div>
+      </div>
+
+      <!-- 值得关注（Level B，经授权 + 原话依据）—— 首页核心，视觉突出 -->
+      <div class="card card-attention" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:4px">值得关注</h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:10px">铁规定：每条判断都引用原话、标注时间、可回听。</p>
+        <div id="levelBBox"></div>
+      </div>
+
+      <!-- 每日牵挂清单 -->
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:4px">今日牵挂清单</h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:8px">做完一件，对长辈的了解就多一点。</p>
+        <div id="todoBox"></div>
+      </div>
+
+      <!-- 社区 · 长辈的生活 -->
+      <div class="card" style="margin-top:16px" id="famCommunity">
+        <h3 style="font-size:24px;margin-bottom:4px">社区 · <span id="famCommLoc">长辈的生活</span></h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:10px" id="famCommDesc">长辈在社区里参加的活动与提过的需要，会出现在这里。</p>
+        <div id="famCommPending"></div>
+        <div id="famCommBody"></div>
+        <p style="font-size:15px;color:var(--c-text-2);margin-top:10px;background:var(--c-surface-2);padding:10px 12px;border-radius:var(--r-sm)">社区信息只在长辈授权后匿名汇总，不泄露个人隐私（长期愿景）。</p>
+      </div>
+    </section>
+
+    <!-- ============ Tab 2 · 记忆 ============ -->
+    <section id="fam-memory" style="display:none">
+      <!-- 留言 -->
+      <div class="card">
+        <h3 style="font-size:24px;margin-bottom:6px">给长辈留句话</h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:12px">长辈下次打开，小福会温和转达，不打扰。</p>
+        <div id="msgElderWrap" style="margin-bottom:12px;display:none">
+          <label style="font-size:16px;color:var(--c-text-2);display:block;margin-bottom:6px">送给哪位长辈</label>
+          <select id="msgElder" style="width:100%;font-family:inherit;font-size:19px;padding:12px 14px;border-radius:var(--r-md);border:2px solid transparent;background:var(--c-surface-2);color:var(--c-text)"></select>
+        </div>
+        <textarea id="msgText" rows="3" style="width:100%;font-family:inherit;font-size:20px;padding:14px 16px;border-radius:var(--r-md);border:2px solid transparent;background:var(--c-surface-2);color:var(--c-text);resize:vertical" placeholder="比如：最近降温了，记得添衣裳。"></textarea>
+        <button class="btn btn-primary btn-block" id="msgSend" style="margin-top:12px">把话带给长辈</button>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:6px">已带给长辈的话</h3>
+        <div id="childMsgsFam"></div>
+      </div>
+
+      <!-- 家庭共享回忆录 -->
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:4px">家庭共享回忆录</h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:6px">读长辈的故事，重新认识他们的过去。点亮的故事可以回听。</p>
+        <div id="storyFam"></div>
+      </div>
+
+      <!-- 我有多懂长辈（从「今日」移到这里） -->
+      <div class="card" style="margin-top:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px">
+          <h3 style="font-size:24px">我有多懂长辈</h3>
+          <span style="font-size:34px;font-weight:900;color:var(--c-primary)" id="understandPct2">10%</span>
+        </div>
+        <div class="progress"><span id="understandBar" style="width:10%"></span></div>
+        <p style="font-size:17px;color:var(--c-text-2);margin-top:10px" id="understandTip">听完长辈的故事、答对回忆小测，了解度会慢慢变高。</p>
+      </div>
+
+      <!-- 共创 -->
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:6px">和长辈一起写故事</h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:12px">上传一张老照片，或写一段回忆，同步进长辈的故事书。</p>
+        <div style="display:flex;gap:12px;flex-wrap:wrap">
+          <button class="btn btn-secondary" id="uploadBtn" style="flex:1;min-width:150px">
+            <svg viewBox="0 0 24 24" fill="currentColor" width="24" height="24"><path d="M19 7h-4L13 5h-4L7 7H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2zm-7 9a3 3 0 1 1 0-6 3 3 0 0 1 0 6z"/></svg>
+            上传老照片
+          </button>
+          <textarea id="memoryNote" rows="2" style="flex:2;min-width:220px;font-family:inherit;font-size:18px;padding:12px 14px;border-radius:var(--r-md);border:2px solid transparent;background:var(--c-surface-2);color:var(--c-text);resize:vertical" placeholder="写一段关于长辈的回忆……"></textarea>
+        </div>
+        <button class="btn btn-secondary btn-block" id="memorySave" style="margin-top:12px">写进故事书</button>
+      </div>
+
+      <!-- 了解度小测 -->
+      <div class="card" style="margin-top:16px" id="quizCard">
+        <!-- JS 渲染 -->
+      </div>
+    </section>
+
+    <!-- ============ Tab 3 · 我的 ============ -->
+    <section id="fam-me" style="display:none">
+      <!-- 家庭绑定（只在我的页显示） -->
+      <div class="card" style="margin-bottom:16px;padding:16px 18px;display:flex;align-items:center;gap:12px">
+        <svg viewBox="0 0 24 24" fill="currentColor" width="30" height="30" style="color:var(--c-primary);flex:none"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm-2 15l-5-5 1.4-1.4L10 14.2l7.6-7.6L19 8l-9 9z"/></svg>
+        <div style="flex:1">
+          <div style="font-size:18px;font-weight:700">已连接 <span id="famCode" style="color:var(--c-primary)">------</span></div>
+          <div style="font-size:15px;color:var(--c-text-2)" id="famMeSub">长辈在长辈端设置后，这里会显示他们的近况。</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="font-size:24px;margin-bottom:8px">关怀设置</h3>
+        <div class="switch-row">
+          <div><div class="lbl">每日摘要推送</div><div class="sub">每天一条长辈状态摘要</div></div>
+          <button class="switch" role="switch" data-switch="summaryOn" aria-checked="true" aria-label="每日摘要推送"></button>
+        </div>
+        <div class="switch-row">
+          <div><div class="lbl">异常情况即时提醒</div><div class="sub">多次提到不适 / 孤独时才提醒</div></div>
+          <button class="switch" role="switch" data-switch="alertOn" aria-checked="false" aria-label="异常即时提醒"></button>
+        </div>
+      </div>
+
+      <!-- 紧急呼叫（从「今日」移到这里：安全兜底，独立于日常信息流） -->
+      <div class="card" style="margin-top:16px">
+        <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+          <div>
+            <h3 style="font-size:24px">紧急呼叫</h3>
+            <p style="font-size:17px;color:var(--c-text-2);margin-top:4px">一键联系家人 · 常驻安全兜底</p>
+          </div>
+          <button class="btn btn-danger" id="famCall" style="min-height:52px;font-size:19px;padding:10px 20px">测试呼叫</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:8px">长辈授权给我的信息</h3>
+        <p style="font-size:17px;color:var(--c-text-2);margin-bottom:8px">AI 不监控老人，由长辈决定。这里默认关闭，只有长辈在长辈端开启后，您才能看到。</p>
+        <div class="switch-row">
+          <div><div class="lbl">健康信息</div><div class="sub">比如身体不适的表达</div></div>
+          <button class="switch" role="switch" data-switch="shareHealth" aria-checked="false" aria-label="健康信息授权"></button>
+        </div>
+        <div class="switch-row">
+          <div><div class="lbl">情绪信息</div><div class="sub">比如觉得孤单、想孩子</div></div>
+          <button class="switch" role="switch" data-switch="shareEmotion" aria-checked="false" aria-label="情绪信息授权"></button>
+        </div>
+        <div style="font-size:16px;color:var(--c-text-2);margin-top:10px;background:var(--c-surface-2);padding:12px 14px;border-radius:var(--r-sm)">提示：先在长辈端把「愿意让家人知道」打开，这里才看得到长辈的状态。</div>
+      </div>
+
+      <div class="card" style="margin-top:16px">
+        <h3 style="font-size:24px;margin-bottom:8px">关于银龄知音</h3>
+        <p style="font-size:18px;line-height:1.7;color:var(--c-text-2)">AI 银发陪伴与家庭连接助手。我们不创造「替代子女陪伴老人的机器人」，而创造「帮助家庭重新连接的 AI 桥梁」。家人永远在 AI 前面——AI 退后一步，家人走上前一步。</p>
+        <p style="font-size:16px;line-height:1.6;color:var(--c-text-2);margin-top:12px;background:var(--c-surface-2);padding:12px 14px;border-radius:var(--r-sm)">说明：当前版本数据保存在本机浏览器（便于演示与评审）。正式版将接入云端存储，实现跨设备家人共享。</p>
+        <div style="display:flex;gap:10px;margin-top:16px;flex-wrap:wrap">
+          <a class="btn btn-primary" href="elder.html" style="flex:1;min-height:52px;font-size:19px">进入长辈端</a>
+          <a class="btn btn-secondary" href="index.html" style="flex:1;min-height:52px;font-size:19px">项目介绍</a>
+        </div>
+        <button class="btn btn-ghost btn-block" id="famReset" style="margin-top:12px;min-height:52px;font-size:19px;color:var(--c-text-2)">清空本机数据</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======= 底部导航 ======= -->
+  <nav class="bottom-nav">
+    <a href="#" data-fam-tab="today" class="active">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zM8 16H6v-2h2v2zm0-4H6v-2h2v2zm0-4H6V6h2v2zm10 8h-8v-2h8v2zm0-4h-8v-2h8v2zm0-4h-8V6h8v2z"/></svg>
+      今日
+    </a>
+    <a href="#" data-fam-tab="memory">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V5a2 2 0 0 0-2-2zm-7 14l-2-2 2-2 2 2-2 2zm0-5l-2-2 2-2 2 2-2 2z"/></svg>
+      记忆
+    </a>
+    <a href="#" data-fam-tab="me">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0 0-10 5 5 0 0 0 0 10zm0 2c-4.4 0-8 2.2-8 5v3h16v-3c0-2.8-3.6-5-8-5z"/></svg>
+      我的
+    </a>
+  </nav>
+
+  <script src="assets/js/data.js"></script>
+  <script src="assets/js/voice.js"></script>
+  <script src="assets/js/agents.js"></script>
+  <script src="assets/js/main.js"></script>
+  <script src="assets/js/sync.js"></script>
+</body>
+</html>
