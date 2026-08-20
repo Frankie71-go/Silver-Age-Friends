@@ -1,0 +1,8 @@
+# 银龄知音 · Render Free Web Service 依赖
+# server.py 为 Python 标准库 http.server（无 Flask/FastAPI）
+# requests   —— 必需：百炼 LLM/TTS、腾讯云 CloudBase OpenAPI、COS 签名上传
+# websocket-client —— 必需：百炼 qwen3-asr 实时语音识别（wss）
+# qrcode     —— 可选：本地启动时生成演示二维码（缺失时 server.py 自动跳过）
+requests>=2.31.0
+websocket-client>=1.6.0
+qrcode>=7.4.2
