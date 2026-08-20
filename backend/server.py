@@ -2688,12 +2688,14 @@ class YLZServer(socketserver.TCPServer):
 
 def main():
     import sys
+    print("[START] main entered", flush=True)
     # 开发专用 PoC：python3.11 server.py --poc-runcommands（只读查询，不公开 HTTP API）
     if '--poc-runcommands' in sys.argv:
         sys.exit(0 if tcb_poc_runcommands() else 1)
     # 开发专用 CRUD 测试：python3.11 server.py --test-crud（insert/find/update + 清理，不公开 HTTP API）
     if '--test-crud' in sys.argv:
         sys.exit(0 if tcb_test_crud() else 1)
+    print("[START] before network probe", flush=True)
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         s.settimeout(1)   # 防止受限网络下 UDP connect 阻塞启动
@@ -2702,6 +2704,7 @@ def main():
         s.close()
     except Exception:
         local_ip = '127.0.0.1'
+    print("[START] after network probe", flush=True)
     try:
         import qrcode
         qr = qrcode.QRCode(box_size=8, border=2)
@@ -2728,8 +2731,11 @@ def main():
     print('TTS 引擎: %s (%s, 音色 %s)' % ('百炼 CosyVoice' if DASHSCOPE_API_KEY else '未配置(浏览器语音兜底)',
                                            TTS_MODEL, TTS_VOICE))
     print('=' * 56)
+    print("[START] before server bind", flush=True)
     try:
         httpd = YLZServer(('0.0.0.0', PORT), Handler)
+        print("[START] server bound", flush=True)
+        print("[START] serving", flush=True)
         httpd.serve_forever()
     except KeyboardInterrupt:
         pass
