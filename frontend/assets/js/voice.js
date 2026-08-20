@@ -104,9 +104,11 @@
         catch (e) { cloudGen++; Voice.stopCloudListen(); if (handlers.onerror) handlers.onerror('mic'); return; }
         cloudRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) cloudChunks.push(ev.data); };
         cloudRecorder.onstop = function () {
+          // 在 stopCloudListen() 清理（会把 cloudRecorder 置 null）之前捕获 mimeType，避免读取 null
+          const blobMime = (cloudRecorder && cloudRecorder.mimeType) || 'audio/webm';
           console.log('[VOICE DEBUG] onstop fired, chunks=' + cloudChunks.length);
           Voice.stopCloudListen();
-          const blob = new Blob(cloudChunks, { type: cloudRecorder.mimeType || 'audio/webm' });
+          const blob = new Blob(cloudChunks, { type: blobMime });
           console.log('[VOICE DEBUG] wav conversion started');
           toWav16k(blob).then(function (wav) {
             const fd = new FormData();
