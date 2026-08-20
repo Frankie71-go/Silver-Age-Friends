@@ -2696,6 +2696,7 @@ def main():
         sys.exit(0 if tcb_test_crud() else 1)
     try:
         s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        s.settimeout(1)   # 防止受限网络下 UDP connect 阻塞启动
         s.connect(('8.8.8.8', 80))
         local_ip = s.getsockname()[0]
         s.close()
@@ -2712,7 +2713,7 @@ def main():
         print('QR 生成跳过:', e)
     llm = llm_provider()
     print('=' * 56)
-    print('银龄知音已启动: http://%s:%d/index.html' % (local_ip, PORT))
+    print('银龄知音已启动: http://%s:%d/index.html' % (local_ip, PORT), flush=True)
     print('三个 Agent API 已接入:')
     print('  POST /api/companion  AI 陪伴 Agent')
     print('  POST /api/memory     AI 记忆 Agent')
