@@ -14,7 +14,7 @@
      留空 '' = 仅本地探测（同源 / 127.0.0.1:8080 / localhost:8080）。
      该地址会在自动探测中优先尝试，探测成功后自动写入 settings.agentProxy。
      ============================================================ */
-  const RENDER_API_BASE = '';
+  const RENDER_API_BASE = 'https://silver-age-friends.onrender.com';
 
   /* ============================================================
      第一部分 · 真实大模型（Qwen / DashScope，OpenAI 兼容）
