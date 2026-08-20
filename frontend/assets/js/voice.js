@@ -104,14 +104,17 @@
         catch (e) { cloudGen++; Voice.stopCloudListen(); if (handlers.onerror) handlers.onerror('mic'); return; }
         cloudRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) cloudChunks.push(ev.data); };
         cloudRecorder.onstop = function () {
+          console.log('[VOICE DEBUG] onstop fired, chunks=' + cloudChunks.length);
           Voice.stopCloudListen();
           const blob = new Blob(cloudChunks, { type: cloudRecorder.mimeType || 'audio/webm' });
+          console.log('[VOICE DEBUG] wav conversion started');
           toWav16k(blob).then(function (wav) {
             const fd = new FormData();
             fd.append('audio', wav, 'speech.wav');
             let q = '?language=' + encodeURIComponent(lang || 'mandarin');
             if (elderId) q += '&elder_id=' + encodeURIComponent(elderId);
             if (familyCode) q += '&family_code=' + encodeURIComponent(familyCode);
+            console.log('[VOICE DEBUG] sending ASR request, wav size=' + wav.size);
             fetch(apiBase() + '/api/asr' + q, { method: 'POST', body: fd })
               .then(function (r) { return r.json(); })
               .then(function (j) {
@@ -122,12 +125,14 @@
           }).catch(function () { if (handlers.onerror) handlers.onerror('encode'); });
         };
         cloudRecorder.start();
+        console.log('[VOICE DEBUG] recorder started');
         return cloudRecorder;
       }).catch(function () { clearTimeout(timer); if (handlers.onerror) handlers.onerror('mic'); return null; });
     },
 
     stopCloudListen() {
       if (cloudRecorder && cloudRecorder.state !== 'inactive') {
+        console.log('[VOICE DEBUG] stop called, recorder state=' + cloudRecorder.state);
         try { cloudRecorder.stop(); return true; } catch (e) { return false; }
       }
       // 没有活跃 recorder（getUserMedia 尚未就绪 / 启动失败）：
