@@ -241,7 +241,9 @@
     }
     micBtn.addEventListener('click', function () {
       if (recording) {
-        if (cloudMode) window.Voice.stopCloudListen(); else window.Voice.stopListen();
+        // 云端录音：recorder 已就绪 → stop（走 onstop→ASR）；未就绪 → stopCloudListen 返回 false，立即复位 UI
+        if (cloudMode) { if (window.Voice.stopCloudListen() === false) micDone(); }
+        else window.Voice.stopListen();
         return;
       }
       var lang = window.YL.languagePreference() || 'mandarin';

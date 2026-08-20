@@ -12,6 +12,7 @@
   let cloudRecorder = null;
   let cloudStream = null;
   let cloudChunks = [];
+  let cloudGen = 0;   // 录音请求代号：stopCloudListen / 超时将其作废，防止 getUserMedia 迟到造成"幽灵录音"
 
   /* server.py 地址：用户手动配置的 agentProxy 优先；为空时默认连 Render 后端
      （GitHub Pages 首载时 agentProxy 尚未探测/配置，云端 ASR/TTS 必须打到公网后端而非同源） */
@@ -82,10 +83,25 @@
         return null;
       }
       cloudChunks = [];
+      var gen = ++cloudGen;
+      // 8 秒超时保护：getUserMedia 一直 pending 时主动结束本次录音状态（不破坏正常授权流程）
+      var timer = setTimeout(function () {
+        if (gen === cloudGen && !cloudRecorder) {
+          cloudGen++;
+          Voice._dropStream();
+          if (handlers.onerror) handlers.onerror('mic');
+        }
+      }, 8000);
       return navigator.mediaDevices.getUserMedia({ audio: true }).then(function (st) {
+        clearTimeout(timer);
+        // 请求已被 stopCloudListen / 超时取消：释放迟到的 stream，绝不启动录音
+        if (gen !== cloudGen) {
+          try { st.getTracks().forEach(function (t) { t.stop(); }); } catch (e) {}
+          return null;
+        }
         cloudStream = st;
         try { cloudRecorder = new MediaRecorder(st); }
-        catch (e) { Voice.stopCloudListen(); if (handlers.onerror) handlers.onerror('mic'); return; }
+        catch (e) { cloudGen++; Voice.stopCloudListen(); if (handlers.onerror) handlers.onerror('mic'); return; }
         cloudRecorder.ondataavailable = function (ev) { if (ev.data && ev.data.size) cloudChunks.push(ev.data); };
         cloudRecorder.onstop = function () {
           Voice.stopCloudListen();
@@ -107,16 +123,18 @@
         };
         cloudRecorder.start();
         return cloudRecorder;
-      }).catch(function () { if (handlers.onerror) handlers.onerror('mic'); return null; });
+      }).catch(function () { clearTimeout(timer); if (handlers.onerror) handlers.onerror('mic'); return null; });
     },
 
     stopCloudListen() {
       if (cloudRecorder && cloudRecorder.state !== 'inactive') {
-        try { cloudRecorder.stop(); } catch (e) {}
-      } else {
-        // 没有在录 → 直接释放麦克风（例如启动即失败）
-        Voice._dropStream();
+        try { cloudRecorder.stop(); return true; } catch (e) { return false; }
       }
+      // 没有活跃 recorder（getUserMedia 尚未就绪 / 启动失败）：
+      // 作废进行中的请求并释放流，返回 false，由调用方（main.js）复位 recording 状态
+      cloudGen++;
+      Voice._dropStream();
+      return false;
     },
 
     _dropStream() {
