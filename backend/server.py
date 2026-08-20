@@ -75,7 +75,7 @@ TTS_VOICE  = os.environ.get('TTS_VOICE', 'longanwen_v3')          # 龙安温：
 LLM_API_KEY  = os.environ.get('LLM_API_KEY', '')                  # 通用 Key（自定义代理，优先）
 LLM_BASE_URL = os.environ.get('LLM_BASE_URL', '')                 # 通用 base，形如 https://your-host/v1
 LLM_MODEL    = os.environ.get('LLM_MODEL', '')                    # 通用模型名
-DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', '')       # 百炼/DashScope Key（项目首选 Qwen）
+DASHSCOPE_API_KEY = os.environ.get('DASHSCOPE_API_KEY', '').strip().strip('"').strip("'")   # 百炼/DashScope Key（项目首选 Qwen）
 QWEN_MODEL   = os.environ.get('QWEN_MODEL', 'qwen-plus')          # qwen-plus 主力 / qwen-turbo 轻量
 
 DASHSCOPE_URL = 'https://dashscope.aliyuncs.com/compatible-mode/v1/chat/completions'
