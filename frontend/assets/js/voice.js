@@ -13,10 +13,12 @@
   let cloudStream = null;
   let cloudChunks = [];
 
-  /* server.py 地址（agentProxy 配置） */
+  /* server.py 地址：用户手动配置的 agentProxy 优先；为空时默认连 Render 后端
+     （GitHub Pages 首载时 agentProxy 尚未探测/配置，云端 ASR/TTS 必须打到公网后端而非同源） */
   function apiBase() {
     const s = window.YL ? window.YL.get() : null;
-    return ((s && s.settings && s.settings.agentProxy) || '').replace(/\/+$/, '');
+    const proxy = ((s && s.settings && s.settings.agentProxy) || '').replace(/\/+$/, '');
+    return proxy || 'https://silver-age-friends.onrender.com';
   }
 
   /* 录音得到的 webm/ogg → 16k 单声道 WAV（火山 ASR 要求的输入格式） */
